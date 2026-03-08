@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🔐</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f4ef;
+      --ink: #1a1612;
+      --muted: #9e9589;
+      --accent: #c0392b;
+      --line: #d8d3cb;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      padding: 2rem;
+    }
+
+    #lock-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    .eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .lock-icon {
+      width: 36px;
+      height: 36px;
+      color: var(--ink);
+      opacity: 0.5;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .input-group label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 0.5rem;
+      gap: 0.75rem;
+    }
+
+    #password-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 1.4rem;
+      letter-spacing: 0.25em;
+      color: var(--ink);
+      caret-color: var(--accent);
+    }
+
+    #password-input::placeholder {
+      color: var(--line);
+      letter-spacing: 0.1em;
+    }
+
+    .submit-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      color: var(--ink);
+      opacity: 0.4;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .submit-btn:hover { opacity: 1; transform: translateX(3px); }
+
+    .error-msg {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      min-height: 1em;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .error-msg.visible { opacity: 1; }
+
+    .shake { animation: shake 0.4s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-8px); }
+      40%       { transform: translateX(8px); }
+      60%       { transform: translateX(-5px); }
+      80%       { transform: translateX(5px); }
+    }
+
+    #message-screen {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+      opacity: 0;
+    }
+
+    #message-screen.visible {
+      display: flex;
+      animation: fadeIn 1s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .msg-text {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.6rem, 6vw, 2.4rem);
+      line-height: 1.2;
+      color: var(--ink);
+      font-style: italic;
+    }
+
+    .msg-body {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.85;
+      color: var(--ink);
+      font-weight: 300;
+      opacity: 0.85;
+    }
+
+    .msg-divider {
+      width: 40px;
+      height: 1.5px;
+      background: var(--accent);
+    }
+
+    .heart {
+      font-size: 1rem;
+      color: var(--accent);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.3); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="lock-screen">
+    <div>
+      <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+
+    <div class="eyebrow">Erişim gerekli</div>
+
+    <div class="input-group">
+      <label for="password-input">Şifre</label>
+      <div class="input-row" id="input-row">
+        <input
+          type="password"
+          id="password-input"
+          placeholder="······"
+          maxlength="30"
+          autocomplete="off"
+          autofocus
+        />
+        <button class="submit-btn" id="submit-btn" aria-label="Giriş">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+      <div class="error-msg" id="error-msg">yanlış şifre</div>
+    </div>
+  </div>
+
+  <div id="message-screen">
+    <div class="msg-label">sadece sana, canım Zehra ♥</div>
+    <div class="msg-text">Sen hayatımdaki en değerli varlıksın.</div>
+    <div class="msg-divider"></div>
+    <div class="msg-body">
+      Bazen tartışsak, birbirimizle zıtlaşsak da; bu durum sana olan sevgimden hiçbir şey eksiltmez. Sinirle ağzımızdan çıkan sözler bizi ne kadar üzüp kırsa da, çok iyi biliyorum ki ne ben sensiz yapabilirim ne de sen bensiz.
+      <br/><br/>
+      Özellikle bu günlerde birbirimize her zamankinden çok daha fazla ihtiyacımız var. İnanıyorum ki yaşadığımız tüm problemleri birlikte aşabiliriz. Benden uzaklaştığını hissetmek ve bunu görmek beni gerçekten çok üzüyor.
+      <br/><br/>
+      Dünyanın en güzel sevgilisi, canım Zehra... Hem Dünya Kadınlar Günü'nü kutluyor hem de senden tüm kalbimle özür diliyorum. Lütfen hayatımıza kaldığımız yerden devam edelim ve bütün problemlerimizin üstesinden el ele vererek gelelim. Seni her şeyden çok seviyorum.
+    </div>
+    <div class="msg-divider"></div>
+    <div class="heart">♥</div>
+  </div>
+
+</div>
+
+<script>
+  const CORRECT = 'Onurcan';
+  const input    = document.getElementById('password-input');
+  const btn      = document.getElementById('submit-btn');
+  const errMsg   = document.getElementById('error-msg');
+  const inputRow = document.getElementById('input-row');
+  const lockScr  = document.getElementById('lock-screen');
+  const msgScr   = document.getElementById('message-screen');
+
+  function tryUnlock() {
+    if (input.value === CORRECT) {
+      lockScr.style.opacity = '0';
+      lockScr.style.pointerEvents = 'none';
+      setTimeout(() => {
+        lockScr.style.display = 'none';
+        msgScr.classList.add('visible');
+      }, 500);
+    } else {
+      errMsg.classList.add('visible');
+      inputRow.classList.add('shake');
+      input.value = '';
+      inputRow.addEventListener('animationend', () => {
+        inputRow.classList.remove('shake');
+      }, { once: true });
+      setTimeout(() => errMsg.classList.remove('visible'), 2000);
+    }
+  }
+
+  btn.addEventListener('click', tryUnlock);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+</script>
+
+</body>
+</html>
